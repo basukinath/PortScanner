@@ -3,27 +3,33 @@ from datetime import datetime
 import json
 import os
 from multi.scanner_thread import split_processing
+try:
+    from utils.path_utils import get_absolute_path
+except Exception:
+    def get_absolute_path(relative_path):
+        dir = os.path.dirname(os.path.abspath(__file__))
+        split_path = relative_path.split("/")
+        return os.path.join(dir, *split_path)
 
 # Ask for input
-net1 = raw_input('Enter the IP address: ')
+try:
+    net1 = raw_input('Enter the IP address: ')
+except NameError:
+    net1 = input('Enter the IP address: ')
 net2 = net1.split('.')
 a = '.'
 net3 = net2[0] + a + net2[1] + a + net2[2] + a
 
 # Print a nice banner with information on which host we are about to scan
-print "-" * 60
-print "Please wait, scanning IP address....", net3+"XXX"
-print "-" * 60
+print("-" * 60)
+print("Please wait, scanning IP address....", net3+"XXX")
+print("-" * 60)
 
 # Resolves the relative path to absolute path
 # [BUG]: https://github.com/vinitshahdeo/PortScanner/issues/19
 
 
-def get_absolute_path(relative_path):
-    dir = os.path.dirname(os.path.abspath(__file__))
-    split_path = relative_path.split("/")
-    absolute_path = os.path.join(dir, *split_path)
-    return absolute_path
+"""get_absolute_path now imported from utils.path_utils (fallback defined above)."""
 
 
 # Check what time the scan started
@@ -63,11 +69,15 @@ def scan(addr):
 
 
 def run1(ips, range_low, range_high):
-    for ip in xrange(range_low, range_high):
+    try:
+        iterator = xrange
+    except NameError:
+        iterator = range
+    for ip in iterator(range_low, range_high):
         addr = net3+str(ip)
         # gets full address
         if (scan(addr)):
-            print addr + " is live\n"
+            print(addr + " is live\n")
 
 
 # calling function from scanner_thread.py for multithreading
@@ -77,4 +87,4 @@ td2 = datetime.now()
 # Calculates the difference of time, to see how long it took to run the script
 total = td2-td1
 # Printing the information to screen
-print "Scanning completed in ", total
+print("Scanning completed in ", total)
